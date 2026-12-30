@@ -509,7 +509,7 @@
         <h1 id="welcome-heading" class="hero-title" aria-label="Welcome to 2K27"></h1>
 
         <div id="countdown-pill" class="countdown-pill" aria-live="off">
-          &#127878; Cheers to 2027!
+          &#127878; Welcome to 2K27! &#127878;
         </div>
 
         <div id="wish-card" class="wish-card" role="button" tabindex="0" aria-live="polite" aria-label="Tap for next New Year wish">
@@ -687,15 +687,35 @@
       }
 
       // =====================================================
-      // LIVE COUNTDOWN TO 2027
+      // LIVE COUNTDOWN TO 2027 (+ AUTO MIDNIGHT FINALE)
       // =====================================================
+      let sawCountdownBeforeMidnight = false;
+      let midnightCelebrated = false;
+
       function updateCountdown() {
         const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
         const diff = target - Date.now();
         if (diff <= 0) {
-          countdownPill.textContent = "🎆 Cheers to a Brilliant 2027!";
+          countdownPill.textContent = "🎆 Welcome to 2K27! 🎆";
+          if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+          }
+          if (sawCountdownBeforeMidnight && !midnightCelebrated) {
+            midnightCelebrated = true;
+            playCrackerBurst(0);
+            playCrackerBurst(0.22);
+            playCrackerBurst(0.45);
+            playFestiveChime();
+            vibratePop([40, 50, 40, 50, 60]);
+            if (!reducedMotion) {
+              launchGrandSalute();
+              window.setTimeout(launchGrandSalute, 650);
+            }
+          }
           return;
         }
+        sawCountdownBeforeMidnight = true;
         const d = Math.floor(diff / 86400000);
         const h = Math.floor((diff % 86400000) / 3600000);
         const m = Math.floor((diff % 3600000) / 60000);
