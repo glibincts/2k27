@@ -2,16 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to 2K27</title>
-  <meta name="description" content="Tap to open your Welcome to 2K27 celebration with fireworks, party poppers, and warm wishes!" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Welcome to 2K27 🎉</title>
+  <meta name="description" content="Tap here to open your 2027 surprise — fireworks, party poppers & warm wishes!" />
 
   <!-- Open Graph / WhatsApp / iMessage Rich Image Preview -->
+  <meta property="og:site_name" content="Welcome to 2K27" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://glibincts.github.io/2k27/" />
   <meta property="og:title" content="Welcome to 2K27 🎉" />
-  <meta property="og:description" content="Tap to pop crackers & open your warm New Year 2027 wishes!" />
+  <meta property="og:description" content="Tap here to open your 2027 surprise — fireworks, party poppers & warm wishes!" />
   <meta property="og:image" content="https://glibincts.github.io/2k27/og-2k27.jpg" />
+  <meta property="og:image:secure_url" content="https://glibincts.github.io/2k27/og-2k27.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="675" />
@@ -57,6 +61,8 @@
       color: var(--white);
       -webkit-font-smoothing: antialiased;
       user-select: none;
+      touch-action: manipulation;
+      overscroll-behavior: none;
     }
 
     /* Full-screen canvas for fireworks, confetti, balloons & floating pop words */
@@ -113,7 +119,7 @@
       min-height: 100dvh;
       display: grid;
       place-items: center;
-      padding: 1.5rem 1rem;
+      padding: max(1rem, env(safe-area-inset-top)) 0.9rem max(1rem, env(safe-area-inset-bottom));
     }
 
     .view {
@@ -423,9 +429,59 @@
       outline-offset: 3px;
     }
 
+    .share-wa-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 48px;
+      padding: 0.75rem 1.1rem;
+      margin-bottom: 0.9rem;
+      border-radius: 16px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-decoration: none;
+      color: #062111;
+      background: linear-gradient(135deg, #5ef295 0%, #25d366 100%);
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.3);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .share-wa-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .share-wa-btn:active {
+      transform: scale(0.97);
+    }
+
     @media (max-width: 520px) {
+      .party-card {
+        border-radius: 24px;
+        padding: 1.25rem 1rem;
+      }
+      .wish-box {
+        min-height: 112px;
+        padding: 1rem 0.95rem;
+        margin-bottom: 1rem;
+      }
       .big-actions {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+        margin-bottom: 0.85rem;
+      }
+      .big-btn {
+        font-size: 0.95rem;
+        padding: 0.75rem 0.65rem;
+        min-height: 50px;
+      }
+      .tap-btn-overlay {
+        bottom: 12px;
+        padding: 0.7rem 1.35rem;
       }
       .bottom-row {
         justify-content: center;
@@ -500,6 +556,10 @@
           </button>
         </div>
 
+        <button type="button" id="share-wa-btn" class="share-wa-btn">
+          &#128242; Share This on WhatsApp
+        </button>
+
         <div class="bottom-row">
           <p class="tap-guide">&#128070; Tap anywhere or pop the balloons!</p>
           <button type="button" id="back-btn" class="replay-btn">&#8634; Start Over</button>
@@ -533,7 +593,25 @@
       const nextWishBtn = document.getElementById("next-wish-btn");
       const backBtn = document.getElementById("back-btn");
       const soundBtn = document.getElementById("sound-btn");
+      const shareWaBtn = document.getElementById("share-wa-btn");
       const popCounterEl = document.getElementById("pop-counter");
+
+      const isSmallMobile = () => window.innerWidth < 600;
+
+      function vibratePop(pattern = 22) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch {}
+        }
+      }
+
+      shareWaBtn.addEventListener("click", () => {
+        playPartyPop();
+        vibratePop(18);
+        const shareUrl = "https://glibincts.github.io/2k27/";
+        const shareText = "🎉 Happy New Year 2027! Tap this link for a fun surprise, fireworks & warm wishes: " + shareUrl;
+        const waUrl = "https://wa.me/?text=" + encodeURIComponent(shareText);
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      });
 
       let currentWish = 0;
       let popCount = 0;
@@ -563,6 +641,14 @@
         if (audioCtx.state === "suspended") {
           audioCtx.resume();
         }
+        // iOS Safari / WhatsApp WebView unlock trick
+        try {
+          const silent = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = silent;
+          src.connect(audioCtx.destination);
+          src.start(0);
+        } catch {}
         return audioCtx;
       }
 
@@ -741,11 +827,12 @@
           playCrackerBurst(0);
           playCrackerBurst(0.22);
           playFestiveChime();
+          vibratePop([30, 40, 25]);
         }
         incrementPops(3);
         if (!reducedMotion) {
           launchGrandSalute();
-          spawnBalloons(6);
+          spawnBalloons(isSmallMobile() ? 4 : 6);
         }
       }
 
@@ -782,6 +869,7 @@
         playCrackerBurst(0);
         playCrackerBurst(0.18);
         playPartyPop(0.36);
+        vibratePop([25, 35, 25]);
         incrementPops(3);
         if (!reducedMotion) {
           launchGrandSalute();
@@ -806,10 +894,11 @@
             hitBalloon = true;
             balloons.splice(i, 1);
             playCrackerBurst(0);
+            vibratePop(25);
             incrementPops(1);
             if (!reducedMotion) {
-              createFirework(b.x, b.y, 44, b.color);
-              createConfettiBurst(b.x, b.y, 24);
+              createFirework(b.x, b.y, isSmallMobile() ? 28 : 44, b.color);
+              createConfettiBurst(b.x, b.y, isSmallMobile() ? 16 : 24);
               spawnFloatingWord(b.x, b.y, POP_WORDS[Math.floor(Math.random() * POP_WORDS.length)]);
               // Keep the party going with a fresh balloon
               spawnBalloons(1);
@@ -820,10 +909,11 @@
 
         if (!hitBalloon) {
           playCrackerBurst(0);
+          vibratePop(18);
           incrementPops(1);
           if (!reducedMotion) {
-            createFirework(x, y, 42);
-            createConfettiBurst(x, y, 22);
+            createFirework(x, y, isSmallMobile() ? 28 : 42);
+            createConfettiBurst(x, y, isSmallMobile() ? 14 : 22);
             spawnFloatingWord(x, y - 10, POP_WORDS[Math.floor(Math.random() * POP_WORDS.length)]);
           }
         }
