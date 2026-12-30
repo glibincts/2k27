@@ -432,6 +432,163 @@
       color: var(--muted);
     }
 
+    /* =========================================
+       ANIMATED BOY BURSTING CRACKERS
+       ========================================= */
+    .boy-stage {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(6px, env(safe-area-inset-bottom));
+      height: 155px;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+
+    .boy-actor {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 120px;
+      height: 138px;
+      transform: translateX(-60vw);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .boy-actor.from-right {
+      transform: translateX(60vw) scaleX(-1);
+    }
+
+    .boy-actor.is-running-in {
+      opacity: 1;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transform: translateX(-50%);
+    }
+
+    .boy-actor.from-right.is-running-in {
+      transform: translateX(-50%) scaleX(-1);
+    }
+
+    .boy-actor.is-cheering {
+      opacity: 1;
+      transform: translateX(-50%);
+      animation: boyCheerJump 0.45s ease-in-out 3;
+    }
+
+    .boy-actor.from-right.is-cheering {
+      transform: translateX(-50%) scaleX(-1);
+      animation: boyCheerJumpFlip 0.45s ease-in-out 3;
+    }
+
+    .boy-actor.is-running-out {
+      opacity: 0;
+      transition: transform 0.75s ease-in, opacity 0.35s ease 0.4s;
+      transform: translateX(62vw);
+    }
+
+    .boy-actor.from-right.is-running-out {
+      transform: translateX(-62vw) scaleX(-1);
+    }
+
+    @keyframes boyCheerJump {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-14px); }
+    }
+
+    @keyframes boyCheerJumpFlip {
+      0%, 100% { transform: translateX(-50%) scaleX(-1) translateY(0); }
+      50% { transform: translateX(-50%) scaleX(-1) translateY(-14px); }
+    }
+
+    /* Running leg & body bounce */
+    .boy-actor.is-running-in .boy-body,
+    .boy-actor.is-running-out .boy-body {
+      animation: runBounce 0.24s ease-in-out infinite alternate;
+      transform-origin: center bottom;
+    }
+
+    .boy-actor.is-running-in .leg-l,
+    .boy-actor.is-running-out .leg-l {
+      animation: legSwingL 0.24s ease-in-out infinite alternate;
+      transform-origin: 50px 96px;
+    }
+
+    .boy-actor.is-running-in .leg-r,
+    .boy-actor.is-running-out .leg-r {
+      animation: legSwingR 0.24s ease-in-out infinite alternate;
+      transform-origin: 68px 96px;
+    }
+
+    @keyframes runBounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-6px); }
+    }
+
+    @keyframes legSwingL {
+      from { transform: rotate(-22deg); }
+      to { transform: rotate(22deg); }
+    }
+
+    @keyframes legSwingR {
+      from { transform: rotate(22deg); }
+      to { transform: rotate(-22deg); }
+    }
+
+    /* Arm raises sparkler when firing/cheering */
+    .arm-sparkler {
+      transform-origin: 76px 68px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .boy-actor.is-lighting .arm-sparkler {
+      transform: rotate(22deg);
+    }
+
+    .boy-actor.is-cheering .arm-sparkler {
+      transform: rotate(-32deg);
+    }
+
+    .spark-tip {
+      transform-origin: 104px 44px;
+      animation: sparkPulse 0.18s ease-in-out infinite alternate;
+    }
+
+    @keyframes sparkPulse {
+      from { transform: scale(0.8) rotate(0deg); opacity: 0.85; }
+      to { transform: scale(1.3) rotate(25deg); opacity: 1; }
+    }
+
+    /* Cute speech bubble above the boy */
+    .boy-bubble {
+      position: absolute;
+      bottom: 132px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.6);
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #070b18;
+      background: linear-gradient(135deg, #fff0b8, #f7cd63);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .boy-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    @media (max-width: 520px) {
+      .boy-stage { height: 135px; }
+      .boy-actor { width: 102px; height: 118px; }
+      .boy-bubble { bottom: 114px; font-size: 0.76rem; }
+    }
+
     button:focus-visible,
     a:focus-visible {
       outline: 2.5px solid var(--cyan);
@@ -472,6 +629,66 @@
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Animated Boy bursting crackers at the bottom of the screen -->
+  <div id="boy-stage" class="boy-stage" aria-hidden="true">
+    <div id="boy-bubble" class="boy-bubble">Boom! &#127878;</div>
+    <div id="boy-actor" class="boy-actor">
+      <svg viewBox="0 0 120 138" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Soft ground shadow -->
+        <ellipse cx="60" cy="130" rx="28" ry="5.5" fill="rgba(0,0,0,0.42)" />
+        <g class="boy-body">
+          <!-- Legs -->
+          <g class="leg-l">
+            <rect x="46" y="96" width="11" height="26" rx="5.5" fill="#1e293b" />
+            <ellipse cx="52" cy="123" rx="8.5" ry="4.5" fill="#f7cd63" />
+          </g>
+          <g class="leg-r">
+            <rect x="63" y="96" width="11" height="26" rx="5.5" fill="#1e293b" />
+            <ellipse cx="70" cy="123" rx="8.5" ry="4.5" fill="#f7cd63" />
+          </g>
+
+          <!-- Festive Hoodie / Jacket -->
+          <rect x="40" y="58" width="40" height="42" rx="14" fill="#ff5e7e" />
+          <!-- Gold festive stripe -->
+          <rect x="40" y="76" width="40" height="7" fill="#ffd166" />
+          <!-- Left waving arm -->
+          <path d="M43 66 C30 62, 24 52, 22 44" stroke="#ff5e7e" stroke-width="10" stroke-linecap="round" />
+          <circle cx="21" cy="42" r="5.5" fill="#f5c6a5" />
+
+          <!-- Right arm holding sparkler/cracker -->
+          <g class="arm-sparkler">
+            <path d="M77 66 C88 62, 94 55, 97 49" stroke="#ff5e7e" stroke-width="10" stroke-linecap="round" />
+            <circle cx="98" cy="48" r="5.5" fill="#f5c6a5" />
+            <!-- Cracker stick -->
+            <line x1="99" y1="47" x2="108" y2="32" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round" />
+            <!-- Glowing star spark at tip -->
+            <g class="spark-tip">
+              <circle cx="109" cy="30" r="6" fill="#fff0b8" opacity="0.85" />
+              <path d="M109 19 L111 28 L119 30 L111 32 L109 41 L107 32 L99 30 L107 28 Z" fill="#ffd166" />
+              <circle cx="109" cy="30" r="2.8" fill="#ffffff" />
+            </g>
+          </g>
+
+          <!-- Head -->
+          <circle cx="60" cy="40" r="20" fill="#f5c6a5" />
+          <!-- Hair -->
+          <path d="M40 38 C40 22, 80 22, 80 38 C76 29, 68 27, 60 27 C52 27, 44 29, 40 38 Z" fill="#1e1b4b" />
+          <!-- Festive Party Hat -->
+          <polygon points="60,4 46,25 74,25" fill="#67e8f9" />
+          <polygon points="60,4 54,25 66,25" fill="#f7cd63" />
+          <circle cx="60" cy="4" r="4" fill="#ff7eb6" />
+          <!-- Happy Eyes & Rosy Cheeks -->
+          <circle cx="53" cy="40" r="2.4" fill="#0f172a" />
+          <circle cx="67" cy="40" r="2.4" fill="#0f172a" />
+          <circle cx="48" cy="44" r="3" fill="#ff8fab" opacity="0.55" />
+          <circle cx="72" cy="44" r="3" fill="#ff8fab" opacity="0.55" />
+          <!-- Big joyful smile -->
+          <path d="M52 47 Q60 55 68 47" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" fill="none" />
+        </g>
+      </svg>
+    </div>
+  </div>
 
   <!-- Minimal floating corner icons (Sound & Replay) -->
   <div id="corner-icons" class="corner-icons" hidden>
@@ -562,6 +779,79 @@
       const shareWaBtn = document.getElementById("share-wa-btn");
       const backBtn = document.getElementById("back-btn");
       const soundBtn = document.getElementById("sound-btn");
+      const boyActor = document.getElementById("boy-actor");
+      const boyBubble = document.getElementById("boy-bubble");
+
+      const BOY_LINES = ["Boom! 🎆", "Happy 2027! 🎉", "Yay! ✨", "Party Time! 🥳", "Woohoo! 🚀"];
+      let boyTimers = [];
+      let boyFromRight = false;
+
+      function clearBoyTimers() {
+        boyTimers.forEach((id) => clearTimeout(id));
+        boyTimers = [];
+      }
+
+      function resetBoy() {
+        clearBoyTimers();
+        boyActor.className = "boy-actor";
+        boyBubble.classList.remove("show");
+      }
+
+      function launchBoyCrackerShow() {
+        if (reducedMotion) {
+          playCrackerBurst(0);
+          playCrackerBurst(0.2);
+          return;
+        }
+
+        clearBoyTimers();
+        boyFromRight = !boyFromRight;
+
+        // Reset offscreen start position
+        boyActor.className = boyFromRight ? "boy-actor from-right" : "boy-actor";
+        boyBubble.classList.remove("show");
+        void boyActor.offsetWidth;
+
+        // 1. Boy runs onto the screen
+        boyActor.classList.add("is-running-in");
+
+        // 2. Arrives at center, lights & launches cracker rockets!
+        boyTimers.push(window.setTimeout(() => {
+          boyActor.classList.add("is-lighting");
+          playPartyPop(0);
+          vibratePop(18);
+
+          // Launch 3 sparkling rockets upward from the boy's hand!
+          const startX = width * 0.5 + (boyFromRight ? -26 : 26);
+          const startY = height - 95;
+          launchRocket(startX, startY, width * 0.5, height * 0.2);
+          boyTimers.push(window.setTimeout(() => {
+            launchRocket(startX, startY, width * 0.24, height * 0.26);
+          }, 180));
+          boyTimers.push(window.setTimeout(() => {
+            launchRocket(startX, startY, width * 0.76, height * 0.24);
+          }, 360));
+        }, 680));
+
+        // 3. Boy jumps and cheers with cute bubble as fireworks burst!
+        boyTimers.push(window.setTimeout(() => {
+          boyActor.classList.remove("is-lighting");
+          boyActor.classList.add("is-cheering");
+          boyBubble.textContent = BOY_LINES[Math.floor(Math.random() * BOY_LINES.length)];
+          boyBubble.classList.add("show");
+        }, 1050));
+
+        // 4. Boy runs happily off-screen
+        boyTimers.push(window.setTimeout(() => {
+          boyBubble.classList.remove("show");
+          boyActor.classList.remove("is-running-in", "is-cheering");
+          boyActor.classList.add("is-running-out");
+        }, 2650));
+
+        boyTimers.push(window.setTimeout(() => {
+          boyActor.className = "boy-actor";
+        }, 3450));
+      }
 
       let currentWish = 0;
       let autoWishTimer = null;
@@ -805,9 +1095,11 @@
 
       function closeCelebration() {
         celebrationActive = false;
+        resetBoy();
         if (autoWishTimer) clearInterval(autoWishTimer);
         if (countdownTimer) clearInterval(countdownTimer);
         balloons.length = 0;
+        rockets.length = 0;
         landingView.hidden = false;
         celebrationView.hidden = true;
         cornerIcons.hidden = true;
@@ -851,11 +1143,8 @@
       });
 
       crackersBtn.addEventListener("click", () => {
-        playCrackerBurst(0);
-        playCrackerBurst(0.18);
-        playPartyPop(0.36);
-        vibratePop([25, 35, 25]);
-        if (!reducedMotion) launchGrandSalute();
+        vibratePop(20);
+        launchBoyCrackerShow();
       });
 
       shareWaBtn.addEventListener("click", () => {
@@ -912,11 +1201,24 @@
 
       const stars = [];
       const shootingStars = [];
+      const rockets = [];
       const particles = [];
       const confetti = [];
       const balloons = [];
       const popWords = [];
       const COLORS = ["#fff0b8", "#f7cd63", "#67e8f9", "#ff7eb6", "#a78bfa", "#ff9f43", "#ffffff"];
+
+      function launchRocket(startX, startY, targetX, targetY) {
+        const frames = 26;
+        rockets.push({
+          x: startX,
+          y: startY,
+          vx: (targetX - startX) / frames,
+          vy: (targetY - startY) / frames,
+          life: frames,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)]
+        });
+      }
 
       function resizeCanvas() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1101,6 +1403,40 @@
               height * (0.14 + Math.random() * 0.28),
               isSmallMobile() ? 24 : 34
             );
+          }
+        }
+
+        // Cracker rockets launched by the boy
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += r.vx;
+          r.y += r.vy;
+          r.life--;
+
+          // Glowing golden fuse trail
+          particles.push({
+            x: r.x,
+            y: r.y,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: Math.random() * 1.2 + 0.5,
+            radius: 2,
+            color: "#fff0b8",
+            alpha: 0.9,
+            decay: 0.06,
+            gravity: 0.03
+          });
+
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+
+          if (r.life <= 0) {
+            rockets.splice(i, 1);
+            playCrackerBurst(0);
+            vibratePop([22, 28, 20]);
+            createFirework(r.x, r.y, isSmallMobile() ? 34 : 52, r.color);
+            createConfettiBurst(r.x, r.y, isSmallMobile() ? 18 : 28);
           }
         }
 
